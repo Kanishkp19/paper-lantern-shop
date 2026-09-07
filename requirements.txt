@@ -1,0 +1,2 @@
+# Only used to check formatting. The shop itself needs nothing.
+ruff==0.12.0
