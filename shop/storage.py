@@ -7,6 +7,12 @@ TABLES = """
 CREATE TABLE IF NOT EXISTS products (
     id INTEGER PRIMARY KEY, name TEXT NOT NULL, price REAL NOT NULL, stock INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS customers (
+    id INTEGER PRIMARY KEY, email TEXT NOT NULL UNIQUE, salt BLOB NOT NULL, password_hash BLOB NOT NULL
+);
+CREATE TABLE IF NOT EXISTS sessions (
+    token TEXT PRIMARY KEY, customer_id INTEGER NOT NULL REFERENCES customers (id)
+);
 """
 
 
