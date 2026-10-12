@@ -13,6 +13,10 @@ CREATE TABLE IF NOT EXISTS customers (
 CREATE TABLE IF NOT EXISTS sessions (
     token TEXT PRIMARY KEY, customer_id INTEGER NOT NULL REFERENCES customers (id)
 );
+CREATE TABLE IF NOT EXISTS orders (
+    id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL REFERENCES customers (id),
+    total REAL NOT NULL, receipt TEXT NOT NULL
+);
 """
 
 

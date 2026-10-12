@@ -1,0 +1,33 @@
+import unittest
+
+from shop import auth, catalog, orders
+from shop.basket import Basket
+from shop.payments import FakeGateway, PaymentFailed
+from shop.storage import connect
+
+
+class OrdersTest(unittest.TestCase):
+    def setUp(self):
+        self.db = connect(":memory:")
+        self.addCleanup(self.db.close)
+        self.gateway = FakeGateway()
+        self.customer = auth.create_account(self.db, "mia@sample.invalid", "paper-moon")
+        self.lantern = catalog.add_product(self.db, "Red lantern", 12, 3)
+
+    def stock(self):
+        return catalog.get_product(self.db, self.lantern)["stock"]
+
+    def test_charges_the_card_and_takes_the_stock(self):
+        order = orders.place_order(self.db, self.gateway, self.customer, Basket({self.lantern: 2}), "card")
+        self.assertEqual(orders.get_order(self.db, order)["total"], 28)
+        self.assertEqual(self.gateway.charges, [28])
+        self.assertEqual(self.stock(), 1)
+
+    def test_keeps_the_stock_when_the_card_is_declined(self):
+        with self.assertRaises(PaymentFailed):
+            orders.place_order(self.db, self.gateway, self.customer, Basket({self.lantern: 2}), "declined")
+        self.assertEqual(self.stock(), 3)
+
+
+if __name__ == "__main__":
+    unittest.main()
