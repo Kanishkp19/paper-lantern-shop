@@ -15,7 +15,12 @@ CREATE TABLE IF NOT EXISTS sessions (
 );
 CREATE TABLE IF NOT EXISTS orders (
     id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL REFERENCES customers (id),
-    total REAL NOT NULL, receipt TEXT NOT NULL
+    total REAL NOT NULL, receipt TEXT NOT NULL,
+    refunded INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS order_items (
+    order_id INTEGER NOT NULL REFERENCES orders (id), product_id INTEGER NOT NULL REFERENCES products (id),
+    quantity INTEGER NOT NULL
 );
 """
 

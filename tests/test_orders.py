@@ -28,6 +28,13 @@ class OrdersTest(unittest.TestCase):
             orders.place_order(self.db, self.gateway, self.customer, Basket({self.lantern: 2}), "declined")
         self.assertEqual(self.stock(), 3)
 
+    def test_a_refund_returns_the_stock_only_once(self):
+        order = orders.place_order(self.db, self.gateway, self.customer, Basket({self.lantern: 2}), "card")
+        orders.refund_order(self.db, self.gateway, order)
+        self.assertEqual(self.stock(), 3)
+        with self.assertRaises(ValueError):
+            orders.refund_order(self.db, self.gateway, order)
+
 
 if __name__ == "__main__":
     unittest.main()

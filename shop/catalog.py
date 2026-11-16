@@ -33,3 +33,9 @@ def take_stock(db: sqlite3.Connection, product_id: int, quantity: int) -> None:
         raise OutOfStock(product_id)
     with db:
         db.execute("UPDATE products SET stock = stock - ? WHERE id = ?", (quantity, product_id))
+
+
+def return_stock(db: sqlite3.Connection, product_id: int, quantity: int) -> None:
+    """Put items back on the shelf."""
+    with db:
+        db.execute("UPDATE products SET stock = stock + ? WHERE id = ?", (quantity, product_id))

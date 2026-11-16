@@ -2,7 +2,7 @@
 import sqlite3
 
 from shop.basket import Basket
-from shop.catalog import take_stock
+from shop.catalog import return_stock, take_stock
 from shop.payments import Gateway
 from shop.pricing import basket_total
 
@@ -16,9 +16,26 @@ def place_order(db: sqlite3.Connection, gateway: Gateway, customer_id: int, bask
     for product_id, quantity in basket.items.items():
         take_stock(db, product_id, quantity)
     with db:
-        return db.execute(
+        order_id = db.execute(
             "INSERT INTO orders (customer_id, total, receipt) VALUES (?, ?, ?)", (customer_id, total, receipt)
         ).lastrowid
+        db.executemany(
+            "INSERT INTO order_items (order_id, product_id, quantity) VALUES (?, ?, ?)",
+            [(order_id, product_id, quantity) for product_id, quantity in basket.items.items()],
+        )
+    return order_id
+
+
+def refund_order(db: sqlite3.Connection, gateway: Gateway, order_id: int) -> None:
+    """Give the money back and return the items to the shelf."""
+    order = get_order(db, order_id)
+    if order["refunded"]:
+        raise ValueError("This order was already refunded")
+    gateway.refund(order["receipt"])
+    with db:
+        db.execute("UPDATE orders SET refunded = 1 WHERE id = ?", (order_id,))
+    for item in db.execute("SELECT * FROM order_items WHERE order_id = ?", (order_id,)).fetchall():
+        return_stock(db, item["product_id"], item["quantity"])
 
 
 def get_order(db: sqlite3.Connection, order_id: int) -> dict:
