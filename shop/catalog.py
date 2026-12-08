@@ -6,11 +6,11 @@ class OutOfStock(Exception):
     """There are not enough of this product left."""
 
 
-def add_product(db: sqlite3.Connection, name: str, price: float, stock: int) -> int:
+def add_product(db: sqlite3.Connection, name: str, price_pennies: int, stock: int) -> int:
     """Add a product and return its id."""
     with db:
         return db.execute(
-            "INSERT INTO products (name, price, stock) VALUES (?, ?, ?)", (name, price, stock)
+            "INSERT INTO products (name, price_pennies, stock) VALUES (?, ?, ?)", (name, price_pennies, stock)
         ).lastrowid
 
 

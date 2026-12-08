@@ -12,15 +12,15 @@ class OrdersTest(unittest.TestCase):
         self.addCleanup(self.db.close)
         self.gateway = FakeGateway()
         self.customer = auth.create_account(self.db, "mia@sample.invalid", "paper-moon")
-        self.lantern = catalog.add_product(self.db, "Red lantern", 12, 3)
+        self.lantern = catalog.add_product(self.db, "Red lantern", 1200, 3)
 
     def stock(self):
         return catalog.get_product(self.db, self.lantern)["stock"]
 
     def test_charges_the_card_and_takes_the_stock(self):
         order = orders.place_order(self.db, self.gateway, self.customer, Basket({self.lantern: 2}), "card")
-        self.assertEqual(orders.get_order(self.db, order)["total"], 28)
-        self.assertEqual(self.gateway.charges, [28])
+        self.assertEqual(orders.get_order(self.db, order)["total_pennies"], 2800)
+        self.assertEqual(self.gateway.charges, [2800])
         self.assertEqual(self.stock(), 1)
 
     def test_keeps_the_stock_when_the_card_is_declined(self):

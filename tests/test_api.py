@@ -11,7 +11,7 @@ class ApiTest(unittest.TestCase):
         self.db = connect(":memory:")
         self.addCleanup(self.db.close)
         self.gateway, self.outbox = FakeGateway(), FakeOutbox()
-        self.lantern = catalog.add_product(self.db, "Red lantern", 12, 3)
+        self.lantern = catalog.add_product(self.db, "Red lantern", 1200, 3)
         self.token = self.log_in("mia@sample.invalid")
 
     def log_in(self, email):

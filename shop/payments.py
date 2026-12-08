@@ -9,7 +9,7 @@ class PaymentFailed(Exception):
 class Gateway(Protocol):
     """What we need from a card company."""
 
-    def charge(self, card_token: str, amount: float) -> str:
+    def charge(self, card_token: str, pennies: int) -> str:
         """Take the money and return a receipt number."""
 
     def refund(self, receipt: str) -> None:
@@ -20,14 +20,14 @@ class FakeGateway:
     """Stands in for the card company in tests. It remembers every charge."""
 
     def __init__(self) -> None:
-        self.charges: list[float] = []
+        self.charges: list[int] = []
         self.refunds: list[str] = []
 
-    def charge(self, card_token: str, amount: float) -> str:
+    def charge(self, card_token: str, pennies: int) -> str:
         """Pretend to take the money."""
         if card_token == "declined":
             raise PaymentFailed("The card was declined")
-        self.charges.append(amount)
+        self.charges.append(pennies)
         return f"receipt-{len(self.charges)}"
 
     def refund(self, receipt: str) -> None:

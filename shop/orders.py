@@ -17,7 +17,7 @@ def place_order(db: sqlite3.Connection, gateway: Gateway, customer_id: int, bask
         take_stock(db, product_id, quantity)
     with db:
         order_id = db.execute(
-            "INSERT INTO orders (customer_id, total, receipt) VALUES (?, ?, ?)", (customer_id, total, receipt)
+            "INSERT INTO orders (customer_id, total_pennies, receipt) VALUES (?, ?, ?)", (customer_id, total, receipt)
         ).lastrowid
         db.executemany(
             "INSERT INTO order_items (order_id, product_id, quantity) VALUES (?, ?, ?)",

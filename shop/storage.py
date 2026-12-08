@@ -5,7 +5,7 @@ from shop.config import DATABASE_FILE
 
 TABLES = """
 CREATE TABLE IF NOT EXISTS products (
-    id INTEGER PRIMARY KEY, name TEXT NOT NULL, price REAL NOT NULL, stock INTEGER NOT NULL
+    id INTEGER PRIMARY KEY, name TEXT NOT NULL, price_pennies INTEGER NOT NULL, stock INTEGER NOT NULL
 );
 CREATE TABLE IF NOT EXISTS customers (
     id INTEGER PRIMARY KEY, email TEXT NOT NULL UNIQUE, salt BLOB NOT NULL, password_hash BLOB NOT NULL
@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS sessions (
 );
 CREATE TABLE IF NOT EXISTS orders (
     id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL REFERENCES customers (id),
-    total REAL NOT NULL, receipt TEXT NOT NULL,
+    total_pennies INTEGER NOT NULL, receipt TEXT NOT NULL,
     refunded INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS order_items (
