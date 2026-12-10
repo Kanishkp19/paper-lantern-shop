@@ -4,6 +4,9 @@ import hmac
 import os
 import secrets
 import sqlite3
+import time
+
+from shop.config import SESSION_SECONDS
 
 
 class NotLoggedIn(Exception):
@@ -31,13 +34,18 @@ def log_in(db: sqlite3.Connection, email: str, password: str) -> str:
         raise NotLoggedIn("Wrong email or password")
     token = secrets.token_urlsafe(32)
     with db:
-        db.execute("INSERT INTO sessions (token, customer_id) VALUES (?, ?)", (token, row["id"]))
+        db.execute(
+            "INSERT INTO sessions (token, customer_id, expires_at) VALUES (?, ?, ?)",
+            (token, row["id"], time.time() + SESSION_SECONDS),
+        )
     return token
 
 
 def current_customer(db: sqlite3.Connection, token: str) -> int:
     """Return the id of the logged-in customer."""
-    row = db.execute("SELECT customer_id FROM sessions WHERE token = ?", (token,)).fetchone()
+    row = db.execute(
+        "SELECT customer_id FROM sessions WHERE token = ? AND expires_at > ?", (token, time.time())
+    ).fetchone()
     if row is None:
         raise NotLoggedIn("Please log in")
     return row["customer_id"]
