@@ -19,7 +19,7 @@ class ApiTest(unittest.TestCase):
         return api.post_login(self.db, email, "paper-moon")["token"]
 
     def buy(self, token):
-        return api.post_order(self.db, self.gateway, self.outbox, token, {self.lantern: 1}, "card")
+        return api.post_order(self.db, self.gateway, self.outbox, token, {self.lantern: 1}, "card", "key-1")
 
     def test_buying_sends_a_receipt(self):
         self.buy(self.token)

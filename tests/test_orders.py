@@ -18,22 +18,30 @@ class OrdersTest(unittest.TestCase):
         return catalog.get_product(self.db, self.lantern)["stock"]
 
     def test_charges_the_card_and_takes_the_stock(self):
-        order = orders.place_order(self.db, self.gateway, self.customer, Basket({self.lantern: 2}), "card")
+        order = orders.place_order(self.db, self.gateway, self.customer, Basket({self.lantern: 2}), "card", "key-1")
         self.assertEqual(orders.get_order(self.db, order)["total_pennies"], 2800)
         self.assertEqual(self.gateway.charges, [2800])
         self.assertEqual(self.stock(), 1)
 
     def test_keeps_the_stock_when_the_card_is_declined(self):
         with self.assertRaises(PaymentFailed):
-            orders.place_order(self.db, self.gateway, self.customer, Basket({self.lantern: 2}), "declined")
+            orders.place_order(self.db, self.gateway, self.customer, Basket({self.lantern: 2}), "declined", "key-1")
         self.assertEqual(self.stock(), 3)
 
     def test_a_refund_returns_the_stock_only_once(self):
-        order = orders.place_order(self.db, self.gateway, self.customer, Basket({self.lantern: 2}), "card")
+        order = orders.place_order(self.db, self.gateway, self.customer, Basket({self.lantern: 2}), "card", "key-1")
         orders.refund_order(self.db, self.gateway, order)
         self.assertEqual(self.stock(), 3)
         with self.assertRaises(ValueError):
             orders.refund_order(self.db, self.gateway, order)
+
+    def test_pressing_pay_twice_charges_once(self):
+        first, second = (
+            orders.place_order(self.db, self.gateway, self.customer, Basket({self.lantern: 1}), "card", "key-1")
+            for _ in range(2)
+        )
+        self.assertEqual(first, second)
+        self.assertEqual(self.gateway.charges, [1600])
 
 
 if __name__ == "__main__":

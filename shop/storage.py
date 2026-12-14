@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS sessions (
 CREATE TABLE IF NOT EXISTS orders (
     id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL REFERENCES customers (id),
     total_pennies INTEGER NOT NULL, receipt TEXT NOT NULL,
+    order_key TEXT NOT NULL UNIQUE,
     refunded INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS order_items (

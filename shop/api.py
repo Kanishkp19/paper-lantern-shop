@@ -18,14 +18,20 @@ def post_login(db: sqlite3.Connection, email: str, password: str) -> dict:
 
 
 def post_order(
-    db: sqlite3.Connection, gateway: Gateway, outbox: Outbox, token: str, items: dict[int, int], card_token: str
+    db: sqlite3.Connection,
+    gateway: Gateway,
+    outbox: Outbox,
+    token: str,
+    items: dict[int, int],
+    card_token: str,
+    order_key: str,
 ) -> dict:
     """Buy everything in the basket and email a receipt."""
     customer_id = auth.current_customer(db, token)
     basket = Basket()
     for product_id, quantity in items.items():
         basket.add(product_id, quantity)
-    order_id = orders.place_order(db, gateway, customer_id, basket, card_token)
+    order_id = orders.place_order(db, gateway, customer_id, basket, card_token, order_key)
     order = orders.get_order(db, order_id)
     send_receipt(db, outbox, order)
     return order

@@ -7,8 +7,18 @@ from shop.payments import Gateway
 from shop.pricing import basket_total
 
 
-def place_order(db: sqlite3.Connection, gateway: Gateway, customer_id: int, basket: Basket, card_token: str) -> int:
-    """Charge the customer, save the order and return its id."""
+def place_order(
+    db: sqlite3.Connection, gateway: Gateway, customer_id: int, basket: Basket, card_token: str, order_key: str
+) -> int:
+    """Charge the customer, save the order and return its id.
+
+    The same order_key always returns the same order, so pressing Pay twice is safe.
+    """
+    earlier = db.execute(
+        "SELECT id FROM orders WHERE order_key = ? AND customer_id = ?", (order_key, customer_id)
+    ).fetchone()
+    if earlier:
+        return earlier["id"]
     if not basket.items:
         raise ValueError("The basket is empty")
     total = basket_total(db, basket)
@@ -17,7 +27,8 @@ def place_order(db: sqlite3.Connection, gateway: Gateway, customer_id: int, bask
         take_stock(db, product_id, quantity)
     with db:
         order_id = db.execute(
-            "INSERT INTO orders (customer_id, total_pennies, receipt) VALUES (?, ?, ?)", (customer_id, total, receipt)
+            "INSERT INTO orders (customer_id, total_pennies, receipt, order_key) VALUES (?, ?, ?, ?)",
+            (customer_id, total, receipt, order_key),
         ).lastrowid
         db.executemany(
             "INSERT INTO order_items (order_id, product_id, quantity) VALUES (?, ?, ?)",
