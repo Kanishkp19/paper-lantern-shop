@@ -2,6 +2,7 @@ import unittest
 
 from shop import auth, catalog, orders
 from shop.basket import Basket
+from shop.catalog import OutOfStock
 from shop.payments import FakeGateway, PaymentFailed
 from shop.storage import connect
 
@@ -42,6 +43,11 @@ class OrdersTest(unittest.TestCase):
         )
         self.assertEqual(first, second)
         self.assertEqual(self.gateway.charges, [1600])
+
+    def test_nobody_pays_for_an_item_that_is_gone(self):
+        with self.assertRaises(OutOfStock):
+            orders.place_order(self.db, self.gateway, self.customer, Basket({self.lantern: 4}), "card", "key-1")
+        self.assertEqual(self.gateway.charges, [])
 
 
 if __name__ == "__main__":

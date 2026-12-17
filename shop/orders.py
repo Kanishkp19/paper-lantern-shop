@@ -2,8 +2,8 @@
 import sqlite3
 
 from shop.basket import Basket
-from shop.catalog import return_stock, take_stock
-from shop.payments import Gateway
+from shop.catalog import OutOfStock, return_stock, take_stock
+from shop.payments import Gateway, PaymentFailed
 from shop.pricing import basket_total
 
 
@@ -22,9 +22,16 @@ def place_order(
     if not basket.items:
         raise ValueError("The basket is empty")
     total = basket_total(db, basket)
-    receipt = gateway.charge(card_token, total)
-    for product_id, quantity in basket.items.items():
-        take_stock(db, product_id, quantity)
+    taken: dict[int, int] = {}
+    try:
+        for product_id, quantity in basket.items.items():
+            take_stock(db, product_id, quantity)
+            taken[product_id] = quantity
+        receipt = gateway.charge(card_token, total)
+    except (OutOfStock, PaymentFailed):
+        for product_id, quantity in taken.items():
+            return_stock(db, product_id, quantity)
+        raise
     with db:
         order_id = db.execute(
             "INSERT INTO orders (customer_id, total_pennies, receipt, order_key) VALUES (?, ?, ?, ?)",

@@ -29,10 +29,12 @@ def get_product(db: sqlite3.Connection, product_id: int) -> dict:
 
 def take_stock(db: sqlite3.Connection, product_id: int, quantity: int) -> None:
     """Remove sold items from the shelf."""
-    if get_product(db, product_id)["stock"] < quantity:
-        raise OutOfStock(product_id)
     with db:
-        db.execute("UPDATE products SET stock = stock - ? WHERE id = ?", (quantity, product_id))
+        taken = db.execute(
+            "UPDATE products SET stock = stock - ? WHERE id = ? AND stock >= ?", (quantity, product_id, quantity)
+        ).rowcount
+    if not taken:
+        raise OutOfStock(product_id)
 
 
 def return_stock(db: sqlite3.Connection, product_id: int, quantity: int) -> None:
