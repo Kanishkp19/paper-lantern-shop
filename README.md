@@ -16,6 +16,6 @@ python -m unittest discover -s tests -t .
 - `shop/api.py`: what the website calls
 - `shop/catalog.py`: products and stock
 - `shop/basket.py` and `shop/pricing.py`: what the customer is buying, and what it costs
-- `shop/orders.py` and `shop/payments.py`: placing an order and taking the money
+- `shop/orders.py` and `shop/payments.py`: placing an order, taking the money and giving refunds
 - `shop/auth.py`: logging in
 - `shop/storage.py`: the database
